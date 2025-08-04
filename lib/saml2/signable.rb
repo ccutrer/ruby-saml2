@@ -76,10 +76,10 @@ module SAML2
       trusted_keys = Array.wrap(key).map(&:to_s)
       trusted_keys.concat(certs.map do |certificate|
         certificate = OpenSSL::X509::Certificate.new(certificate) if certificate.is_a?(String)
-        certificate.public_key.to_s
+        certificate.public_key.to_pem
       end)
 
-      verification_key = signing_key.public_key.to_s if trusted_keys.include?(signing_key&.public_key&.to_s)
+      verification_key = signing_key.public_key if trusted_keys.include?(signing_key&.public_key&.to_pem)
       # signature doesn't say who signed it. hope and pray it's with the only certificate
       # we know about
       verification_key = trusted_keys.first if signing_key.nil?
@@ -87,9 +87,9 @@ module SAML2
       return ["no trusted signing key found"] if verification_key.nil?
 
       begin
-        result = signature.verify_with(key: verification_key)
+        result = signature.verify_signature(verification_key)
         result ? [] : ["signature is invalid"]
-      rescue XMLSec::VerificationError => e
+      rescue Nokogiri::XML::Security::Error => e
         [e.message]
       end
     end
@@ -118,11 +118,11 @@ module SAML2
 
       xml = @document.root
       xml.set_id_attribute("ID")
-      xml.sign!(cert: x509_certificate,
-                key: private_key,
-                digest_alg: algorithm_name.to_s,
-                signature_alg: "rsa-#{algorithm_name}",
-                uri: "##{id}")
+      xml.sign(private_key,
+               certificate: x509_certificate,
+               digest_algorithm: algorithm_name.to_s,
+               signature_algorithm: "rsa-#{algorithm_name}",
+               uri: "##{id}")
       # the Signature element must be the first element
       signature = xml.at_xpath("dsig:Signature", Namespaces::ALL)
       xml.children.first.add_previous_sibling(signature)

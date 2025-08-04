@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "nokogiri-xmlsec"
 require "time"
 
 require "saml2/assertion"
@@ -194,7 +193,7 @@ module SAML2
       unless sp.private_keys.empty?
         begin
           decypted_anything = decrypt(&find_decryption_key)
-        rescue XMLSec::DecryptionError
+        rescue Nokogiri::XML::Security::Error
           errors << "unable to decrypt response"
           return errors
         end
@@ -255,7 +254,7 @@ module SAML2
       unless sp.private_keys.empty?
         begin
           decypted_anything = assertion.decrypt(&find_decryption_key)
-        rescue XMLSec::DecryptionError
+        rescue Nokogiri::XML::Security::Error
           errors << "unable to decrypt assertion"
           return errors
         end

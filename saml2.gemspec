@@ -29,7 +29,6 @@ Gem::Specification.new do |s|
   # Very specifically at least 1.5.8 - they fixed a bug with namespaces
   # on root elements with XML::Builder in that release
   s.add_dependency "nokogiri", ">= 1.5.8", "< 2.0"
-  s.add_dependency "nokogiri-xmlsec-instructure", "~> 0.9", ">= 0.9.5"
 
   s.metadata["rubygems_mfa_required"] = "true"
 end
